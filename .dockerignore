@@ -1,0 +1,26 @@
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+.env
+.env.*
+*.pem
+*.key
+data
+artefacts/*
+!artefacts/modele.joblib
+tests
+docs
+supervision
+
+# Résultats locaux et environnements facultatifs
+.venv-*
+mlruns
+rapports
+demonstration-pipeline-*
+feature_store/data

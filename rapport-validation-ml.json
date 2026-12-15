@@ -1,0 +1,109 @@
+{
+  "type": "validation_donnees_synthetiques",
+  "resultat": {
+    "valide": true,
+    "nombre_lignes": 96297,
+    "controles": [
+      {
+        "nom": "colonnes_requises",
+        "erreurs": 0,
+        "description": "Absentes : aucune"
+      },
+      {
+        "nom": "lignes_presentes",
+        "erreurs": 0,
+        "description": "Au moins une ligne est requise."
+      },
+      {
+        "nom": "ville_non_vide",
+        "erreurs": 0,
+        "description": "Ville renseignée et non blanche."
+      },
+      {
+        "nom": "horodatage_avec_fuseau",
+        "erreurs": 0,
+        "description": "Date ISO 8601 avec Z ou décalage explicite, convertible en UTC."
+      },
+      {
+        "nom": "unicite_ville_instant",
+        "erreurs": 0,
+        "description": "Une seule ligne par ville et instant UTC."
+      },
+      {
+        "nom": "demande_numerique_finie",
+        "erreurs": 0,
+        "description": "Demande numérique finie en MW."
+      },
+      {
+        "nom": "demande_strictement_positive",
+        "erreurs": 0,
+        "description": "Demande strictement positive en MW, comme le contrat du modèle."
+      },
+      {
+        "nom": "temperature_numerique_finie",
+        "erreurs": 0,
+        "description": "Température numérique finie en degrés Celsius."
+      },
+      {
+        "nom": "temperature_plausible",
+        "erreurs": 0,
+        "description": "Fourchette de contrôle : -70 à 60 °C inclus."
+      }
+    ]
+  },
+  "corruptions_en_memoire": {
+    "tous_rejetes": true,
+    "cas": [
+      {
+        "cas": "colonne_absente",
+        "rejetee": true,
+        "controles_en_echec": [
+          "colonnes_requises"
+        ]
+      },
+      {
+        "cas": "ville_vide",
+        "rejetee": true,
+        "controles_en_echec": [
+          "ville_non_vide"
+        ]
+      },
+      {
+        "cas": "date_sans_fuseau",
+        "rejetee": true,
+        "controles_en_echec": [
+          "horodatage_avec_fuseau"
+        ]
+      },
+      {
+        "cas": "doublon",
+        "rejetee": true,
+        "controles_en_echec": [
+          "unicite_ville_instant"
+        ]
+      },
+      {
+        "cas": "demande_negative",
+        "rejetee": true,
+        "controles_en_echec": [
+          "demande_strictement_positive"
+        ]
+      },
+      {
+        "cas": "temperature_infinie",
+        "rejetee": true,
+        "controles_en_echec": [
+          "temperature_numerique_finie"
+        ]
+      },
+      {
+        "cas": "temperature_manquante",
+        "rejetee": true,
+        "controles_en_echec": [
+          "temperature_numerique_finie"
+        ]
+      }
+    ],
+    "modification_du_fichier": false
+  }
+}

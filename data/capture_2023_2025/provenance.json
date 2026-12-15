@@ -1,0 +1,320 @@
+{
+  "termine_utc": "2026-12-06T17:19:36Z",
+  "mois_locaux_inclus": [
+    "2023-01",
+    "2025-12"
+  ],
+  "fuseau_local": "America/Toronto",
+  "debut_utc_inclus": "2023-01-01T05:00:00Z",
+  "fin_utc_exclue": "2026-01-01T05:00:00Z",
+  "province_debut_utc_inclus": "2022-12-02T06:00:00Z",
+  "mois_reference": [
+    "2021-01",
+    "2023-12"
+  ],
+  "modele_meteo": "gfs_seamless",
+  "variable_meteo": "temperature_2m_previous_day1",
+  "coordonnees": {
+    "Québec": [
+      46.8139,
+      -71.208
+    ],
+    "Montréal": [
+      45.5017,
+      -73.5673
+    ],
+    "Laval": [
+      45.6066,
+      -73.7124
+    ],
+    "Gatineau": [
+      45.4765,
+      -75.7013
+    ],
+    "Lévis": [
+      46.8033,
+      -71.1779
+    ]
+  },
+  "fichiers": {
+    "province_horaire.csv": {
+      "sha256": "dd8dfcc1e85195c19a6c5c91e8fa9a5c1d17598268c1abf3f68784b81fcdfb29",
+      "lignes": 27020,
+      "heures_absentes": 3,
+      "valeurs_vides": 0,
+      "doublons_supprimes": 4
+    },
+    "totaux_mensuels_sources.csv": {
+      "sha256": "c0044f61c0dec4f09b6f33077663a84e5244bd744cd29b4626c62ed70f6d470a",
+      "lignes": 180,
+      "ville_mois_absents": 0,
+      "totaux_vides": 16,
+      "totaux_partiels": 0
+    },
+    "temperatures_prevues_sources.csv": {
+      "sha256": "ab76345563f7bbd34fc11f5d25302f437d3c0d795593c08e946d8d2670d4eb04",
+      "lignes": 131520,
+      "valeurs_vides": 2460
+    }
+  },
+  "requetes_reussies": [
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-demande-electricite-quebec/exports/csv?select=date%2Cmoyenne_mw&delimiter=%3B&order_by=date&timezone=UTC&where=date+%3E%3D+date%272022-12-02%27+AND+date+%3C+date%272026-01-02%27",
+      "recupere_utc": "2026-12-06T17:19:26Z",
+      "sha256_reponse": "0e8ec367da366fa0f94b4965f03018db9befc5f90b526f21c8437109b54bcdae",
+      "octets": 970318,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Qu%C3%A9bec%22+AND+annee_mois+%3E%3D+date%272021-01-01%27+AND+annee_mois+%3C%3D+date%272021-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:26Z",
+      "sha256_reponse": "0d0935b7363df2a74dfb14c6496432a1f2bd6127d3eebbf8374dd3f6a97efcfa",
+      "octets": 6840,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Qu%C3%A9bec%22+AND+annee_mois+%3E%3D+date%272022-01-01%27+AND+annee_mois+%3C%3D+date%272022-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:26Z",
+      "sha256_reponse": "03ee854bf2dedee7110ee09b5964fe472a2a70f104cf8f99e1d1324200859bde",
+      "octets": 6865,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Qu%C3%A9bec%22+AND+annee_mois+%3E%3D+date%272023-01-01%27+AND+annee_mois+%3C%3D+date%272023-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:26Z",
+      "sha256_reponse": "87a9071440b9e4ecb67d95152ac217607eb5a6056672a353062786d45f7e8b29",
+      "octets": 7096,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Montr%C3%A9al%22+AND+annee_mois+%3E%3D+date%272021-01-01%27+AND+annee_mois+%3C%3D+date%272021-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:26Z",
+      "sha256_reponse": "1464a17538d3be8c39fd120ccbcffe90bf134de46b4117b3920ab3ae350cf54e",
+      "octets": 7338,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Montr%C3%A9al%22+AND+annee_mois+%3E%3D+date%272022-01-01%27+AND+annee_mois+%3C%3D+date%272022-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "2e5198b4d43d568d9acafd37e952cb1752c5fd054ead16b910d808efb40ceaf9",
+      "octets": 7385,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Montr%C3%A9al%22+AND+annee_mois+%3E%3D+date%272023-01-01%27+AND+annee_mois+%3C%3D+date%272023-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "5a0d225d6cf8a6f8ecac8009cd2ccb16f82eded77894b56a82b0a3ad3f70bbc4",
+      "octets": 7380,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Laval%22+AND+annee_mois+%3E%3D+date%272021-01-01%27+AND+annee_mois+%3C%3D+date%272021-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "ffa58db31889fb835de0fd1a14594adced92300c79f1d10545aa2d7187b27742",
+      "octets": 6744,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Laval%22+AND+annee_mois+%3E%3D+date%272022-01-01%27+AND+annee_mois+%3C%3D+date%272022-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "2da6e6a97e9c2bad65f2b497eca28495f514832145a915e7be599f5c4ace30ae",
+      "octets": 6758,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Laval%22+AND+annee_mois+%3E%3D+date%272023-01-01%27+AND+annee_mois+%3C%3D+date%272023-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "9257a6ee6a295f03c49629badd4f354b9b8bd9e9ff95d45062a0dc600a074a40",
+      "octets": 6755,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Gatineau%22+AND+annee_mois+%3E%3D+date%272021-01-01%27+AND+annee_mois+%3C%3D+date%272021-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "fd4615654e002f90131903f3f56e12f1d714dc20587d394dd6c6491ce202ccb2",
+      "octets": 6837,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Gatineau%22+AND+annee_mois+%3E%3D+date%272022-01-01%27+AND+annee_mois+%3C%3D+date%272022-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "c92f5cfcc7d2b36bfb80360e7cda70a75f1811b1a1d1323f22e0be3ab1de3f17",
+      "octets": 6920,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22Gatineau%22+AND+annee_mois+%3E%3D+date%272023-01-01%27+AND+annee_mois+%3C%3D+date%272023-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "e64bf64f3cd5c409064ed3f9e3462a2fb07d82b8d0b130ba13bdbb7cec4be346",
+      "octets": 6902,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22L%C3%A9vis%22+AND+annee_mois+%3E%3D+date%272021-01-01%27+AND+annee_mois+%3C%3D+date%272021-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:27Z",
+      "sha256_reponse": "85a343d3acd934c9c674f3bbc1d568f9c510c68a4cc2b93211cad90bb53222aa",
+      "octets": 7039,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22L%C3%A9vis%22+AND+annee_mois+%3E%3D+date%272022-01-01%27+AND+annee_mois+%3C%3D+date%272022-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:28Z",
+      "sha256_reponse": "f744c2ddfe53ab771c54dc1debb9041c2c02490008f9011d71d9743f4da6d744",
+      "octets": 7040,
+      "statut_http": 200
+    },
+    {
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-consommation-secteur-activite-mun-mois/records?select=nom_municipalite%2Cannee_mois%2Csecteur%2Ctotal_kwh&where=nom_municipalite+%3D+%22L%C3%A9vis%22+AND+annee_mois+%3E%3D+date%272023-01-01%27+AND+annee_mois+%3C%3D+date%272023-12-01%27&order_by=annee_mois%2Csecteur%2Cnom_municipalite&limit=100&offset=0",
+      "recupere_utc": "2026-12-06T17:19:28Z",
+      "sha256_reponse": "c7b82950148e3439593beb8ec70fce04bbed93f442ef9a0b0a538493f3f2a8a8",
+      "octets": 7046,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8139&longitude=-71.208&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2023-01-01&end_date=2023-12-31",
+      "recupere_utc": "2026-12-06T17:19:28Z",
+      "sha256_reponse": "7e439ded0ecfa38ef59d722cbe563d9633f48551ab7c4bf9df999eef84d9ee5f",
+      "octets": 209350,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8139&longitude=-71.208&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2024-01-01&end_date=2024-12-31",
+      "recupere_utc": "2026-12-06T17:19:29Z",
+      "sha256_reponse": "ede399ed75ed4548f5b46ae8798e31ce3facf84e7f270671f73c0115ce9fe976",
+      "octets": 209268,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8139&longitude=-71.208&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2025-01-01&end_date=2025-12-31",
+      "recupere_utc": "2026-12-06T17:19:30Z",
+      "sha256_reponse": "6047a3694d4c8b94a3393ed8507229f035232d3975a88b65ebfa8ed095fc4456",
+      "octets": 209462,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8139&longitude=-71.208&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2026-01-01&end_date=2026-01-01",
+      "recupere_utc": "2026-12-06T17:19:30Z",
+      "sha256_reponse": "c5c2ec3f5d895ec9d4bf9d52decb3ae7d3c184b62bf5eba51d9c2dfb8a6cb692",
+      "octets": 888,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.5017&longitude=-73.5673&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2023-01-01&end_date=2023-12-31",
+      "recupere_utc": "2026-12-06T17:19:30Z",
+      "sha256_reponse": "6365a68cbf09415b472d224e207d12f992332ccf9d8f48731bbb5f62364e126a",
+      "octets": 208747,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.5017&longitude=-73.5673&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2024-01-01&end_date=2024-12-31",
+      "recupere_utc": "2026-12-06T17:19:30Z",
+      "sha256_reponse": "764d37196dc909fa56a1725346052fa5c7badd6db789982c270750b0e3cfe7e3",
+      "octets": 209161,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.5017&longitude=-73.5673&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2025-01-01&end_date=2025-12-31",
+      "recupere_utc": "2026-12-06T17:19:31Z",
+      "sha256_reponse": "b6a9ea8dfaaaa6e8526a12833322d769adc4d15384a581bf0e17bb80f2610732",
+      "octets": 209467,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.5017&longitude=-73.5673&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2026-01-01&end_date=2026-01-01",
+      "recupere_utc": "2026-12-06T17:19:31Z",
+      "sha256_reponse": "793eac4a53447096b8bb4e3f57ea8f7408d9145f5ae562bda0ebc9b645376513",
+      "octets": 894,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.6066&longitude=-73.7124&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2023-01-01&end_date=2023-12-31",
+      "recupere_utc": "2026-12-06T17:19:31Z",
+      "sha256_reponse": "48bf183309045c794f619851857855e07c21bdd4242499a2b7e815b936942b9c",
+      "octets": 208813,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.6066&longitude=-73.7124&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2024-01-01&end_date=2024-12-31",
+      "recupere_utc": "2026-12-06T17:19:32Z",
+      "sha256_reponse": "0cc75f449aa7e9061721ed4653fcd429500961ebbb22a4a655f1c43f089eadf9",
+      "octets": 209230,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.6066&longitude=-73.7124&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2025-01-01&end_date=2025-12-31",
+      "recupere_utc": "2026-12-06T17:19:32Z",
+      "sha256_reponse": "ffda868eff4a0b913de7c29105572d064c755093d45648d7279450f6c4756d06",
+      "octets": 209566,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.6066&longitude=-73.7124&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2026-01-01&end_date=2026-01-01",
+      "recupere_utc": "2026-12-06T17:19:33Z",
+      "sha256_reponse": "9ec3055510bb1232790e6695d7c7bae625c8aa015e0bc998c96d31141a927917",
+      "octets": 896,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.4765&longitude=-75.7013&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2023-01-01&end_date=2023-12-31",
+      "recupere_utc": "2026-12-06T17:19:33Z",
+      "sha256_reponse": "75c91976996ca429f16b23503ec30f5d2bc549c14c60372323799d46d70ccf46",
+      "octets": 208715,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.4765&longitude=-75.7013&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2024-01-01&end_date=2024-12-31",
+      "recupere_utc": "2026-12-06T17:19:33Z",
+      "sha256_reponse": "e867d4b6426947e3ba137a2258b4e412eaa57e793e9207ca393ceb06ebe7f218",
+      "octets": 209139,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.4765&longitude=-75.7013&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2025-01-01&end_date=2025-12-31",
+      "recupere_utc": "2026-12-06T17:19:33Z",
+      "sha256_reponse": "37aa722bd2539765d932c02fef0441e81d98d990028006b24b21631c2b002e61",
+      "octets": 209770,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=45.4765&longitude=-75.7013&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2026-01-01&end_date=2026-01-01",
+      "recupere_utc": "2026-12-06T17:19:34Z",
+      "sha256_reponse": "ca30dde4a98e5dd36214928235cfa8c0d7dd0e4b4a16a334e53285235579bc21",
+      "octets": 896,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8033&longitude=-71.1779&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2023-01-01&end_date=2023-12-31",
+      "recupere_utc": "2026-12-06T17:19:34Z",
+      "sha256_reponse": "de7eb382f1043174f3201447549723c6cdf739cbcbdbfbc91a93d42c58811b7f",
+      "octets": 209438,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8033&longitude=-71.1779&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2024-01-01&end_date=2024-12-31",
+      "recupere_utc": "2026-12-06T17:19:34Z",
+      "sha256_reponse": "a434ac352ed07515d0cef8c56e80f495be819e02b8b85d9ab943fc0e5d113071",
+      "octets": 209230,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8033&longitude=-71.1779&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2025-01-01&end_date=2025-12-31",
+      "recupere_utc": "2026-12-06T17:19:35Z",
+      "sha256_reponse": "c716106f6a64bf49227ad9a7a3e0ebcfbeef500a6ee70a13abc6b79213b16daf",
+      "octets": 209540,
+      "statut_http": 200
+    },
+    {
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=46.8033&longitude=-71.1779&hourly=temperature_2m_previous_day1&models=gfs_seamless&timezone=GMT&temperature_unit=celsius&timeformat=iso8601&start_date=2026-01-01&end_date=2026-01-01",
+      "recupere_utc": "2026-12-06T17:19:35Z",
+      "sha256_reponse": "39becaf75202e85cdf63dc16de572dddb8867b54cf30f60f244a5f122273b6ff",
+      "octets": 889,
+      "statut_http": 200
+    }
+  ],
+  "traitements": [
+    "Province : dernière occurrence en cas de doublon dans l'ordre de l'export, qui peut varier.",
+    "Mensuel : somme des secteurs numériques disponibles ; aucune imputation.",
+    "Météo : valeurs nulles conservées ; validité horaire UTC."
+  ],
+  "limites": "Données révisables ; disponibilité passée et heure de publication non établies. La cible éventuelle est synthétique, non mesurée."
+}

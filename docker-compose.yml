@@ -1,0 +1,53 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      VERSION_MODELE: ${VERSION_MODELE:-courante}
+      VERSION_SERVICE: ${VERSION_SERVICE:-1.0.0}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./artefacts:/app/artefacts:ro
+    security_opt:
+      - no-new-privileges:true
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./supervision/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_donnees:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    depends_on:
+      - api
+    security_opt:
+      - no-new-privileges:true
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Définissez GRAFANA_PASSWORD avant le lancement}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_donnees:/var/lib/grafana
+      - ./supervision/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./supervision/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  prometheus_donnees:
+  grafana_donnees:

@@ -1,0 +1,204 @@
+name: Vérification et déploiement contrôlé
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    outputs:
+      main_exact: ${{ steps.ref_exacte.outputs.main }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Controle statique cible (Ruff)
+        run: python -m ruff check --isolated --no-cache --target-version py312 --select E9,F63,F7,F82 src tests
+      - name: Tests et couverture
+        run: python -m pytest --cov=src --cov-report=term-missing --cov-report=xml -rs
+      - name: Construire l’image
+        run: docker build --tag municipal-meteo:ci .
+      # Les comparaisons de chaînes GitHub ne distinguent pas la casse.
+      - name: Vérifier la référence exacte
+        id: ref_exacte
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == 'refs/heads/main' ]]; then
+            echo 'main=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'main=false' >> "$GITHUB_OUTPUT"
+          fi
+  publier_image:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.verifier.outputs.main_exact == 'true' && vars.ENABLE_GHCR_PUBLISH == 'true'
+    needs: verifier
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Définir l'image à publier
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-api:${GITHUB_SHA}"
+          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
+
+      - name: Construire l'image à publier
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: docker build --tag "$IMAGE" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
+
+      - name: Démarrer l'image
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: docker run -d --name api-ci -p 127.0.0.1:18080:8000 "$IMAGE"
+
+      - name: Vérifier la santé de l'API
+        id: sante
+        run: curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --retry-max-time 70 --max-time 5 http://127.0.0.1:18080/health
+
+      - name: Afficher les journaux si le contrôle échoue
+        if: ${{ failure() && steps.sante.outcome == 'failure' }}
+        run: |
+          docker ps -a --filter "name=api-ci"
+          docker logs api-ci
+
+      - name: Se connecter au registre GitHub
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publier l'image
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: docker push "$IMAGE"
+  deployer:
+    # Aucun déploiement sauf activation explicite ET push sur main.
+    # Le runner privé doit disposer d’un modèle de confiance, de Docker et Compose.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.verifier.outputs.main_exact == 'true' && vars.ENABLE_DEPLOY == 'true'
+    needs: verifier
+    runs-on: [self-hosted, municipal-meteo]
+    environment: production
+    env:
+      GRAFANA_PASSWORD: ${{ secrets.GRAFANA_PASSWORD }}
+      MODELE_SOURCE: ${{ vars.MODELE_SOURCE }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Vérifier la configuration et installer le modèle de confiance
+        shell: bash
+        run: |
+          set -eu
+          test -n "$GRAFANA_PASSWORD"
+          test -n "$MODELE_SOURCE"
+          test -f "$MODELE_SOURCE"
+          mkdir -p artefacts
+          cp -- "$MODELE_SOURCE" artefacts/modele.joblib
+      - name: Démarrer les services locaux du runner
+        run: docker compose up -d --build
+  deployer_azure:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.ENABLE_GHCR_PUBLISH == 'true' && vars.ENABLE_AZURE_DEPLOY == 'true'
+    needs: publier_image
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ${{ needs.publier_image.outputs.image }}
+
+    concurrency:
+      group: deploiement-api-demande-meteo
+      queue: max
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Vérifier le dernier commit de main
+        id: dernier_commit
+        run: |
+          sha_main=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$sha_main" = "$GITHUB_SHA" ]; then
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
+            echo "Ce commit n'est plus le dernier de main : déploiement ignoré."
+          fi
+
+      - name: Se connecter à Azure avec OIDC
+        if: steps.dernier_commit.outputs.deployer == 'true'
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Déployer l’image sur Azure
+        if: steps.dernier_commit.outputs.deployer == 'true'
+        run: |
+          echo "Image demandée : $IMAGE"
+          az containerapp update --name api-demande-meteo --resource-group rg-demande-meteo-mlops --image "$IMAGE" --query "{application:name,revision:properties.latestRevisionName,provisionnement:properties.provisioningState}" --output table
+      - name: Vérifier la révision Azure
+        if: steps.dernier_commit.outputs.deployer == 'true'
+        run: |
+          revision=$(az containerapp show --name api-demande-meteo --resource-group rg-demande-meteo-mlops --query properties.latestRevisionName --output tsv)
+          image="$IMAGE"
+
+          if [ -z "$revision" ] || [ "$revision" = "None" ]; then
+            echo "::error::Impossible de trouver la dernière révision."
+            exit 1
+          fi
+
+          echo "Révision à vérifier : $revision"
+
+          for essai in $(seq 1 30); do
+            details=$(az containerapp revision show --name api-demande-meteo --resource-group rg-demande-meteo-mlops --revision "$revision" --output json)
+
+            echo "$details" | jq -r '"Provisionnement : \(.properties.provisioningState // "?") | Santé : \(.properties.healthState // "?") | Réplicas : \(.properties.replicas // 0) | Trafic : \(.properties.trafficWeight // 0)%"'
+
+            if echo "$details" | jq -e --arg image "$image" '
+              .properties.active == true
+              and .properties.provisioningState == "Provisioned"
+              and .properties.healthState == "Healthy"
+              and (.properties.replicas // 0) >= 1
+              and (.properties.trafficWeight // 0) == 100
+              and any(.properties.template.containers[]?;
+                .name == "api-demande-meteo"
+                and .image == $image
+                and any(.probes[]?;
+                  .type == "Readiness"
+                  and .httpGet.path == "/health"
+                  and .httpGet.port == 8000
+                  and (.httpGet.scheme // "HTTP") == "HTTP"
+                )
+              )
+            ' > /dev/null; then
+              echo "Révision active, saine et associée à l'image attendue."
+              exit 0
+            fi
+
+            sleep 10
+          done
+
+          echo "::error::La révision attendue n'a pas atteint l'état demandé."
+          exit 1

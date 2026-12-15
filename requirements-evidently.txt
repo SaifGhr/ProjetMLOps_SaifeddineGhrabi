@@ -1,0 +1,4 @@
+# Environnement dédié : éviter les incompatibilités avec les versions majeures récentes.
+numpy==1.26.4
+pandas==2.2.3
+evidently==0.7.23

@@ -1,0 +1,7 @@
+# Outils nécessaires aux tests, à la couverture et au contrôle statique.
+# À installer après requirements.txt : pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==8.3.4
+pytest-cov==6.0.0
+httpx==0.28.1
+ruff==0.11.13

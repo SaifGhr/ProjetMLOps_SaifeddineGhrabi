@@ -1,0 +1,23 @@
+# Python 3.12 recommandé. Versions épinglées, identiques à celles utilisées
+# pour entraîner le modèle livré et pour vérifier les composants MLOps.
+
+# --- Données et modèle -------------------------------------------------------
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+joblib==1.4.2
+scipy==1.15.1
+requests==2.32.3
+tzdata==2025.2
+
+# --- Suivi des expériences et registre --------------------------------------
+mlflow==2.21.3
+# MLflow 2.21.3 échoue à l'import avec SQLAlchemy 2.1 ; cette version est celle
+# qui a servi aux vérifications du registre.
+sqlalchemy==2.0.59
+
+# --- Service HTTP et supervision --------------------------------------------
+fastapi==0.115.8
+uvicorn==0.34.0
+prometheus-client==0.21.1
+psutil==6.1.1

@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: municipal
+    orgId: 1
+    folder: Prévisions municipales
+    type: file
+    disableDeletion: false
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards

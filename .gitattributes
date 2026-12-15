@@ -1,0 +1,6 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+# Preserver les fichiers de donnees pour les verifications
+data/archive_brute_2023_2025/** -text
+data/*.csv text eol=lf
+data/capture_2023_2025/*.csv text eol=lf

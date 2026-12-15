@@ -1,0 +1,364 @@
+{
+  "politique": "Un mois incomplet est exclu intégralement, sans interpolation.",
+  "exclusions": [
+    {
+      "city": "Québec",
+      "month": "2023-04",
+      "raisons": [
+        "total municipal de référence 2021-04 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2023-05",
+      "raisons": [
+        "total municipal de référence 2021-05 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2023-07",
+      "raisons": [
+        "total municipal de référence 2021-07 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2023-09",
+      "raisons": [
+        "total municipal de référence 2021-09 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2023-10",
+      "raisons": [
+        "total municipal de référence 2021-10 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2023-11",
+      "raisons": [
+        "total municipal de référence 2021-11 absent",
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 624 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2023-12",
+      "raisons": [
+        "total municipal de référence 2021-12 absent",
+        "moyenne provinciale 720 h : 96 heure(s) manquante(s)",
+        "météo : 53 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-01",
+      "raisons": [
+        "météo : 439 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-04",
+      "raisons": [
+        "total municipal de référence 2022-04 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-05",
+      "raisons": [
+        "total municipal de référence 2022-05 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-06",
+      "raisons": [
+        "total municipal de référence 2022-06 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-07",
+      "raisons": [
+        "total municipal de référence 2022-07 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-09",
+      "raisons": [
+        "total municipal de référence 2022-09 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-10",
+      "raisons": [
+        "total municipal de référence 2022-10 absent"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 672 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2024-12",
+      "raisons": [
+        "total municipal de référence 2022-12 absent",
+        "moyenne provinciale 720 h : 48 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2025-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 696 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Québec",
+      "month": "2025-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 24 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2023-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 624 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2023-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 96 heure(s) manquante(s)",
+        "météo : 53 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2024-01",
+      "raisons": [
+        "météo : 439 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2024-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 672 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2024-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 48 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2025-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 696 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Montréal",
+      "month": "2025-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 24 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2023-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 624 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2023-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 96 heure(s) manquante(s)",
+        "météo : 53 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2024-01",
+      "raisons": [
+        "météo : 439 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2024-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 672 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2024-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 48 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2025-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 696 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Laval",
+      "month": "2025-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 24 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2023-09",
+      "raisons": [
+        "total municipal de référence 2021-09 absent"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2023-10",
+      "raisons": [
+        "total municipal de référence 2021-10 absent"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2023-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 624 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2023-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 96 heure(s) manquante(s)",
+        "météo : 53 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2024-01",
+      "raisons": [
+        "météo : 439 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2024-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 672 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2024-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 48 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2025-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 696 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Gatineau",
+      "month": "2025-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 24 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2023-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 624 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2023-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 96 heure(s) manquante(s)",
+        "météo : 53 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2024-01",
+      "raisons": [
+        "météo : 439 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2024-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 672 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2024-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 48 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2025-11",
+      "raisons": [
+        "province : 1 heure(s) manquante(s)",
+        "moyenne provinciale 720 h : 696 heure(s) manquante(s)"
+      ]
+    },
+    {
+      "city": "Lévis",
+      "month": "2025-12",
+      "raisons": [
+        "moyenne provinciale 720 h : 24 heure(s) manquante(s)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+name: Tests complémentaires MLOps
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests_complementaires:
+    name: Tests ${{ matrix.composant }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - composant: Feast
+            module: feast
+            dependances: requirements-feast.txt
+            fichier_test: tests/test_feast_demo.py
+          - composant: Great Expectations
+            module: great_expectations
+            dependances: requirements-validation.txt
+            fichier_test: tests/test_validation_gx.py
+          - composant: Evidently
+            module: evidently
+            dependances: requirements-evidently.txt
+            fichier_test: tests/test_derive_evidently.py
+    steps:
+      - name: Télécharger le projet
+        uses: actions/checkout@v7
+      - name: Configurer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Installer les dépendances
+        run: python -m pip install -r "${{ matrix.dependances }}" "pytest>=8,<10"
+      - name: Vérifier la bibliothèque
+        run: python -c "import ${{ matrix.module }}"
+      - name: Exécuter les tests
+        run: python -m pytest -p no:cacheprovider -q -rs "${{ matrix.fichier_test }}"
