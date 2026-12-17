@@ -1,123 +1,28 @@
-# Prévision de la demande d’électricité municipale au Québec et alerte expérimentale de pointe
+# Prévision de la demande d’électricité au Québec et alerte de pointe
 
-Ce projet MLOps associe des données publiques, un modèle de prévision, une API et une chaîne de déploiement. Il couvre cinq villes : Québec, Montréal, Laval, Gatineau et Lévis. La demande horaire municipale utilisée comme cible est **synthétique** : elle est construite à partir de données publiques et ne constitue pas une mesure de consommation réelle à l’échelle d’une ville.
+Ce projet MLOps associe des données publiques, un modèle de prévision, une API et une chaîne de déploiement. Il couvre cinq villes : Québec, Montréal, Laval, Gatineau et Lévis. La demande horaire municipale utilisée comme cible est synthétique : elle est construite à partir de données publiques et ne constitue pas une mesure de consommation réelle à l’échelle d’une ville.
 
 <a id="architecture"></a>
 ## 1. Architecture générale du projet
 
-### 1.1. Vue d’ensemble
+### 1.1. Parcours principal
 
-Le projet comporte deux parcours complémentaires. Le premier prépare les données, entraîne et évalue le modèle. Le second met à disposition un modèle déjà entraîné dans une API, puis suit le fonctionnement technique du service. Les passages entre les deux parcours sont contrôlés : enregistrer un nouveau modèle ou changer un alias ne remplace pas automatiquement le fichier chargé par l’API.
-
-```mermaid
-flowchart TD
-    subgraph SOURCES["1 · Sources de données publiques"]
-        HQP["Hydro-Québec<br/>demande provinciale horaire"]
-        HQM["Hydro-Québec<br/>totaux municipaux mensuels"]
-        METEOH["Open-Meteo<br/>prévisions archivées"]
-    end
-
-    subgraph ML["2 · Préparation et apprentissage"]
-        CAP["Extraction, réponses archivées<br/>et CSV de travail"]
-        SYN["Construction de la demande<br/>municipale synthétique"]
-        VAL["Contrôle de qualité<br/>et validation"]
-        ENT["Caractéristiques, entraînement<br/>et évaluation temporelle"]
-        ART["Modèle et résultats enregistrés"]
-        MLF["MLflow : suivi des expériences<br/>et registre local"]
-    end
-
-    subgraph MLOPS["3 · Livraison du service"]
-        DEPOT["Dépôt GitHub : code<br/>et modèle fourni"]
-        CI["GitHub Actions : contrôles<br/>et construction de l’image"]
-        REG["GHCR : registre d’images"]
-        AZ["Azure Container Apps :<br/>API publique"]
-    end
-
-    subgraph UTILISATION["4 · Utilisation et observation"]
-        USER["Client ou interface interactive"]
-        METEOF["Open-Meteo : prévisions futures"]
-        RES["Prévisions horaires, pointe<br/>et alerte expérimentale"]
-        LOC["API locale : métriques"]
-        OBS["Supervision locale :<br/>Prometheus et Grafana"]
-        DRIFT["Comparaisons de dérive<br/>séparées"]
-    end
-
-    HQP --> CAP
-    HQM --> CAP
-    METEOH --> CAP
-    CAP --> SYN --> VAL --> ENT --> ART
-    ENT -. "suivi facultatif" .-> MLF
-    ART -. "modèle inclus dans le dépôt" .-> DEPOT
-    DEPOT --> CI --> REG --> AZ
-    USER --> AZ
-    METEOF --> AZ
-    AZ --> RES
-    LOC --> OBS
-    VAL -. "jeux de référence et courant" .-> DRIFT
-
-    classDef source fill:#eaf2ff,stroke:#5275ad,color:#182b49;
-    classDef ml fill:#eaf8f1,stroke:#43886a,color:#183b2b;
-    classDef ops fill:#fff2dd,stroke:#b7771b,color:#4b3515;
-    classDef usage fill:#f2eaff,stroke:#8263a8,color:#35264b;
-    class HQP,HQM,METEOH,METEOF source;
-    class CAP,SYN,VAL,ENT,ART,MLF ml;
-    class DEPOT,CI,REG,AZ ops;
-    class USER,RES,LOC,OBS,DRIFT usage;
-```
-
-**Lecture du schéma :** les flèches continues représentent les échanges du parcours principal. Les flèches pointillées indiquent un suivi séparé ou un lien contrôlé. Prometheus et Grafana sont configurés pour une utilisation locale ; le schéma ne signifie pas qu’ils sont déployés sur Azure. La démonstration de dérive est également séparée de l’API.
-
-### 1.2. Du téléchargement au modèle entraîné
+Le projet part de données publiques, prépare une cible synthétique, entraîne un modèle et le met à disposition par une API. La chaîne de livraison contrôle le code et peut déployer l’image sur Azure. MLflow, la supervision locale et la dérive accompagnent ce parcours.
 
 ```mermaid
 flowchart TD
-    A["Données publiques"] --> B["Extraction et capture<br/>des réponses"]
-    B --> C["Relecture et préparation<br/>des trois fichiers CSV"]
-    C --> D["Synthèse horaire<br/>par ville"]
-    D --> E["Validation<br/>des données"]
-    E --> F["Découpage temporel<br/>2023 / 2024 / 2025"]
-    F --> G["Entraînement<br/>et sélection"]
-    G --> H["Modèle, métriques<br/>et prévisions de test"]
-    G -. "enregistrement isolé" .-> I["MLflow"]
+    A["Données publiques<br/>Hydro-Québec et Open-Meteo"] --> B["Préparation et validation<br/>de la cible synthétique"]
+    B --> C["Entraînement et évaluation"]
+    C --> D["Modèle sélectionné"]
+    D --> E["API et image Docker"]
+    E --> F["GitHub Actions<br/>publication et déploiement Azure"]
+    C -. "suivi local" .-> G["MLflow"]
+    E -. "API locale" .-> H["Prometheus et Grafana"]
 ```
 
-L’extraction et la capture des réponses permettent de retracer la préparation des données. Le pipeline utilise ensuite les fichiers préparés pour construire la cible synthétique, vérifier les données et entraîner les modèles. Les résultats sont enregistrés dans des artefacts ; le suivi MLflow peut être inclus dans le parcours isolé.
+Le schéma résume les principales étapes. La livraison par GitHub Actions nécessite une action sur le dépôt et les conditions du workflow. L'API utilise un fichier modèle configuré ; l'alias MLflow ne modifie pas ce fichier automatiquement. Prometheus et Grafana sont configurés localement et ne sont pas présentés comme déployés sur Azure.
 
-### 1.3. De la modification du dépôt à l’API Azure
-
-```mermaid
-flowchart TD
-    A["Dépôt GitHub<br/>code et modèle"] --> B["Vérifications<br/>Ruff, tests et couverture"]
-    B --> C["Construction et contrôle<br/>de l’image Docker"]
-    C --> D["Publication de l’image<br/>dans GHCR"]
-    D --> E["Déploiement contrôlé<br/>sur Azure"]
-    E --> F["Révision active<br/>et contrôle de santé"]
-    F --> G["API accessible<br/>sur Internet"]
-```
-
-Ce parcours s’exécute selon les conditions du workflow. La publication et le déploiement Azure sont activés pour le dépôt public. Le travail `deployer`, destiné à un runner privé, est un parcours distinct et n’est pas nécessaire au déploiement Azure.
-
-### 1.4. Parcours d’une prévision
-
-```mermaid
-sequenceDiagram
-    participant U as Utilisateur ou application
-    participant A as API FastAPI
-    participant M as Open-Meteo
-    participant P as Modèle chargé
-    U->>A: Ville et horizon : 1 ou 7 jours
-    A->>M: Demander les températures futures
-    M-->>A: Températures horaires prévues
-    A->>A: Construire les caractéristiques de chaque heure
-    A->>P: Estimer la demande synthétique
-    P-->>A: Prévisions horaires en MW
-    A->>A: Rechercher la pointe et comparer au seuil
-    A-->>U: Prévisions, pointe et alerte expérimentale
-```
-
-La période commence le lendemain dans le fuseau `America/Toronto`. La température et les informations de calendrier sont transformées avec les mêmes règles que celles utilisées à l’entraînement. Chaque heure est estimée séparément. L’API compare ensuite la pointe de la période à un seuil propre à la ville.
-
-### 1.5. Rôle des composants
+### 1.2. Rôle des composants
 
 | Composant | Rôle dans le projet | Périmètre |
 | --- | --- | --- |
@@ -134,6 +39,8 @@ La période commence le lendemain dans le fuseau `America/Toronto`. La températ
 
 ### Accès rapide aux étapes
 
+Commencer par [préparer l’environnement](#preparation), puis suivre les étapes souhaitées.
+
 | Données et machine learning | MLOps et mise à disposition | Suivi et vérifications |
 | --- | --- | --- |
 | [2. Objectif et contexte](#objectif) | [10. Pipeline et artefacts](#pipeline) | [15. Déploiement Azure](#azure) |
@@ -143,6 +50,47 @@ La période commence le lendemain dans le fuseau `America/Toronto`. La températ
 | [6. Qualité des données](#qualite) | [14. GitHub Actions](#ci-cd) | [19. Limites et améliorations](#limites) |
 | [7. Caractéristiques et Feast](#caracteristiques) | [8. Entraînement et sélection](#apprentissage) | [20. Organisation du dépôt](#fichiers) |
 | [9. Résultats du modèle](#resultats-ml) | | |
+
+---
+
+<a id="preparation"></a>
+## Préparer l’environnement avant les étapes
+
+### Obtenir une copie du projet
+
+Sur la page du dépôt, sélectionner **Code → Download ZIP**, puis extraire l’archive dans un dossier de travail. Ouvrir ce dossier : il doit contenir notamment `README.md`, `src`, `data`, `artefacts` et les fichiers `requirements`. Les commandes suivantes sont à saisir dans PowerShell depuis ce dossier.
+
+Les exemples utilisent Python 3.12. Ils créent des fichiers locaux et téléchargent certaines dépendances. Garder le modèle et les données fournis ; les exemples de réentraînement écrivent dans des dossiers distincts. Ne pas ajouter automatiquement les dossiers d’essai au dépôt : un envoi sur `main` peut déclencher une publication et un déploiement.
+
+### Installer les dépendances principales
+
+Dans PowerShell ouvert à la racine du projet, exécuter les lignes suivantes **une à la fois**. Une commande longue tient sur une seule ligne. Si un message d’erreur apparaît, arrêter l’étape et le lire avant de poursuivre.
+
+```powershell
+py -3.12 --version; if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 est nécessaire.' }
+```
+
+Si Python 3.12 n’est pas disponible, l’installer depuis [python.org](https://www.python.org/downloads/). Dans une copie où `.venv` n’existe pas encore :
+
+```powershell
+if (Test-Path -LiteralPath .\.venv) { throw '.venv existe déjà : vérifier cet environnement ou utiliser une copie neuve.' }
+py -3.12 -m venv .venv; if ($LASTEXITCODE -ne 0) { throw 'Impossible de créer cet environnement.' }
+$env:PYTHONUTF8 = '1'
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt; if ($LASTEXITCODE -ne 0) { throw 'Installation des dépendances échouée.' }
+.\.venv\Scripts\python.exe -m pip check; if ($LASTEXITCODE -ne 0) { throw 'Dépendances incohérentes.' }
+```
+
+Le fichier `requirements-dev.txt` inclut les dépendances principales et les outils de test. Les démonstrations Great Expectations, Feast et Evidently utilisent chacune un environnement séparé ; leur préparation est indiquée dans les sections correspondantes.
+
+Les commandes n’activent pas l’environnement : elles appellent directement son interpréteur. Dans un nouveau terminal, retourner à la racine du projet et redéfinir `$env:PYTHONUTF8 = '1'`. Les variables PowerShell utilisées dans les étapes suivantes restent disponibles uniquement dans le terminal où elles ont été créées.
+
+Avant de charger le modèle fourni, vérifier sa provenance et son empreinte :
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\artefacts\modele.joblib
+```
+
+Le SHA-256 attendu pour le modèle livré est `dc22a3a44297ed6583b1cd4128ec54f74bb3ce474c1e713b66833ba9879bbc38`. Une empreinte permet d’identifier un fichier, mais ne garantit pas sa provenance. Un fichier `joblib` doit toujours être obtenu d’une source fiable.
 
 ---
 
@@ -170,27 +118,62 @@ Les jeux Hydro-Québec sont indiqués sous licence [CC BY-NC 4.0](https://creati
 
 Les données Open-Meteo sont indiquées sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le projet attribue les données à [Open-Meteo](https://open-meteo.com/) et à NOAA/NCEP. Les [conditions du service Open-Meteo](https://open-meteo.com/en/terms), notamment les quotas et les conditions d’utilisation, sont distinctes de la licence des données et doivent être vérifiées avant réutilisation.
 
+### Consulter les données fournies
+
+Depuis la racine du projet, les trois CSV de travail et l’archive sont déjà présents. Cette commande liste le dossier sans modifier les fichiers :
+
+```powershell
+Get-ChildItem .\data
+```
+
+Le téléchargement des sources nécessite une connexion. Les commandes d’extraction et de relecture sont présentées à l’étape suivante.
+
 <a id="extraction"></a>
 ## 4. Extraction, données brutes et traçabilité
 
 Le module [src/extraction.py](src/extraction.py) récupère les sources et produit les trois CSV de travail avec leurs informations de provenance. Le module [src/parcours_brut.py](src/parcours_brut.py) couvre un parcours plus large : il capture les réponses, conserve un manifeste, les relit et reconstruit les CSV avant la synthèse, la validation et l’entraînement.
 
-```mermaid
-flowchart TD
-    A["Fournisseurs<br/>de données"] --> B["Réponses<br/>capturées"]
-    B --> C["Manifeste et<br/>empreintes"]
-    B --> D["Relecture des<br/>réponses"]
-    C --> D
-    D --> E["Trois CSV<br/>de travail"]
-    E --> F["Synthèse, validation<br/>et entraînement"]
-    F --> G["Artefacts et<br/>provenance"]
-```
 
 L’archive [data/archive_brute_2023_2025](data/archive_brute_2023_2025) rassemble 36 réponses capturées le 14 décembre 2026 UTC, leur [manifeste](data/archive_brute_2023_2025/manifeste.jsonl) et un sceau de fin. La relecture de cette archive a reconstruit à l’identique les trois CSV de travail.
 
 Le fichier [data/provenance.json](data/provenance.json) décrit une extraction terminée le 6 décembre 2026 UTC. Les corps bruts de cette première extraction ne sont pas fournis. Les empreintes des réponses Hydro-Québec de l’archive concordent avec celles enregistrées lors de la première extraction, tandis que celles des réponses météo diffèrent. Les CSV reconstruits sont identiques, mais cette comparaison ne prouve pas une correspondance brute complète entre les deux captures.
 
 Une empreinte SHA-256 identifie des octets et permet de détecter une modification. Elle ne prouve pas, à elle seule, l’authenticité de la source ni la date à laquelle les données étaient disponibles.
+
+### Exécuter une nouvelle extraction
+
+**Depuis la racine du projet**, cette commande interroge les fournisseurs pour la période de janvier 2023 à décembre 2025. Elle crée `data/nouvelle_capture_2023_2025/` et ne remplace pas les trois CSV livrés. Le nom de dossier doit être simple et inexistant ; en cas de nouvel essai, choisir un autre nom. Les données et les disponibilités des fournisseurs peuvent avoir changé.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.extraction --dossier nouvelle_capture_2023_2025 --debut 2023-01 --fin 2025-12; if ($LASTEXITCODE -ne 0) { throw 'Extraction incomplète : examiner la sortie avant un nouvel essai.' }
+Get-Content -Raw -Encoding UTF8 .\data\nouvelle_capture_2023_2025\provenance.json
+```
+
+La présence de `provenance.json` indique la fin de l’extraction. La synthèse et le pipeline lisent normalement les CSV à la racine de leur propre dossier `data` : une nouvelle extraction n’est pas automatiquement utilisée. La section 5 montre comment choisir cette capture dans une copie de travail, sans remplacer les données fournies.
+
+### Relire l’archive brute fournie
+
+Cette autre possibilité reprend les réponses archivées, sans les redemander aux fournisseurs. Elle recopie l’archive et exécute la préparation, la validation, l’entraînement et un suivi MLflow isolé. Les lignes suivantes doivent être exécutées dans **la même session**, depuis la racine du projet :
+
+```powershell
+$archive = (Resolve-Path '.\data\archive_brute_2023_2025').Path
+$relecture = Join-Path ([System.IO.Path]::GetTempPath()) ('municipal-relecture-' + [guid]::NewGuid().ToString('N'))
+.\.venv\Scripts\python.exe -B -m src.parcours_brut --sortie $relecture --archive $archive --debut 2023-01 --fin 2025-12; if ($LASTEXITCODE -ne 0) { throw 'Relecture incomplète : consulter le dossier et son journal.' }
+Write-Output $relecture
+Get-Content -Raw -Encoding UTF8 (Join-Path $relecture 'SUCCES.json')
+```
+
+Le chemin affiché contient les sorties de cet essai. Le dossier parent doit déjà exister et ne pas contenir de lien symbolique ou de jonction interdit par le programme. Si l’exécution échoue, conserver la sortie partielle pour diagnostic et choisir un nouveau nom pour un autre essai. Le blocage réseau de ce parcours concerne les appels socket Python des étapes prévues.
+
+Pour capturer **de nouvelles réponses brutes** puis les traiter dans une sortie isolée, utiliser une sortie neuve sans l’option `--archive` :
+
+```powershell
+$capture = Join-Path ([System.IO.Path]::GetTempPath()) ('municipal-capture-' + [guid]::NewGuid().ToString('N'))
+.\.venv\Scripts\python.exe -B -m src.parcours_brut --sortie $capture --debut 2023-01 --fin 2025-12; if ($LASTEXITCODE -ne 0) { throw 'Capture ou traitement incomplet : examiner le journal.' }
+Write-Output $capture
+```
+
+Cette dernière commande contacte les fournisseurs, utilise leurs quotas et entraîne un modèle dans la sortie isolée. Elle ne remplace pas le modèle servi par l’API.
 
 <a id="synthese"></a>
 ## 5. Construction de la demande horaire synthétique
@@ -213,6 +196,40 @@ Si une donnée nécessaire manque, le mois-ville concerné est exclu en entier, 
 
 Les instants sont conservés en UTC. Les mois, jours et années utiles au projet sont établis dans `America/Toronto`. Un changement d’heure peut produire une journée civile de 23 ou de 25 heures. La mesure provinciale datée `t` décrit l’heure se terminant à `t`, tandis que la cible et la météo datées `t` décrivent l’heure commençant à `t`.
 
+### Exécuter la synthèse dans une copie isolée
+
+La synthèse écrit un historique et un bilan d’exclusions. Pour conserver les fichiers livrés, préparer une copie de travail neuve. **Commencer à la racine du projet et conserver le même terminal ouvert** pour les sections 5, 6 et 8 :
+
+```powershell
+$projet = (Get-Location).Path
+$python = (Resolve-Path '.\.venv\Scripts\python.exe').Path
+$travail = Join-Path ([System.IO.Path]::GetTempPath()) ('municipal-manuel-' + [guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $travail) { throw 'La sortie existe déjà : choisir un nouveau nom.' }
+New-Item -ItemType Directory -Path (Join-Path $travail 'data') -Force -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath (Join-Path $projet 'src') -Destination (Join-Path $travail 'src') -Recurse -ErrorAction Stop
+$sourceDonnees = Join-Path $projet 'data'
+```
+
+La dernière ligne choisit les CSV **fournis**. Pour utiliser plutôt la nouvelle extraction de la section 4, remplacer cette ligne par celle-ci, après avoir vérifié que l’extraction a réussi :
+
+```powershell
+$sourceDonnees = Join-Path $projet 'data\nouvelle_capture_2023_2025'
+```
+
+Copier les trois CSV choisis, puis lancer la synthèse :
+
+```powershell
+Copy-Item -LiteralPath (Join-Path $sourceDonnees 'province_horaire.csv') -Destination (Join-Path $travail 'data') -ErrorAction Stop
+Copy-Item -LiteralPath (Join-Path $sourceDonnees 'totaux_mensuels_sources.csv') -Destination (Join-Path $travail 'data') -ErrorAction Stop
+Copy-Item -LiteralPath (Join-Path $sourceDonnees 'temperatures_prevues_sources.csv') -Destination (Join-Path $travail 'data') -ErrorAction Stop
+Set-Location -LiteralPath $travail -ErrorAction Stop
+& $python -B -m src.synthese; if ($LASTEXITCODE -ne 0) { throw 'Synthèse échouée : examiner la copie de travail.' }
+Write-Output $travail
+Get-ChildItem .\data\municipal
+```
+
+La copie contient alors `data/municipal/historique_synthetique.csv` et `exclusions.json`. La sortie affichée se trouve dans le dossier temporaire et peut être conservée pour examen. Avec une nouvelle extraction, le nombre de lignes et les exclusions peuvent différer de ceux du jeu fourni. Si une opération échoue, garder la sortie partielle et recommencer dans un autre dossier neuf.
+
 <a id="qualite"></a>
 ## 6. Contrôle de la qualité des données
 
@@ -230,6 +247,46 @@ La démonstration [src/validation_gx.py](src/validation_gx.py) applique des cont
 
 Les règles natives et celles de Great Expectations ne sont pas identiques. Par exemple, la validation native exige qu’une ville soit renseignée, alors que la démonstration Great Expectations contrôle une liste de villes autorisées. Le contexte Great Expectations utilisé par cette démonstration est en mémoire.
 
+### Exécuter la validation native
+
+**Dans le même terminal, toujours dans `$travail`**, valider l’historique construit à l’étape 5 et créer un rapport neuf :
+
+```powershell
+$rapportValidation = Join-Path $travail 'validation.json'
+& $python -B -m src.validation --demontrer-corruptions --rapport $rapportValidation; if ($LASTEXITCODE -ne 0) { throw 'Validation échouée ou démonstration incomplète.' }
+Get-Content -Raw -Encoding UTF8 -LiteralPath $rapportValidation
+```
+
+Les corruptions sont introduites uniquement sur des copies en mémoire. La commande refuse de remplacer un rapport existant. Pour valider plutôt l’historique fourni, revenir d’abord à la racine du projet, puis exécuter :
+
+```powershell
+Set-Location -LiteralPath $projet -ErrorAction Stop
+.\.venv\Scripts\python.exe -B -m src.validation --demontrer-corruptions; if ($LASTEXITCODE -ne 0) { throw 'Validation échouée.' }
+```
+
+### Exécuter Great Expectations
+
+Si vous venez de valider l’historique dans `$travail`, revenez d’abord à la racine du projet avec la variable `$projet` définie à l’étape 5 :
+
+```powershell
+Set-Location -LiteralPath $projet -ErrorAction Stop
+```
+
+Si vous êtes déjà à la racine dans un nouveau terminal, cette ligne n’est pas nécessaire. Depuis la racine du projet, créer un environnement dédié neuf pour éviter les conflits de dépendances :
+
+```powershell
+if (Test-Path -LiteralPath .\.venv-validation) { throw '.venv-validation existe déjà : vérifier ou choisir une copie neuve.' }
+py -3.12 -m venv .venv-validation; if ($LASTEXITCODE -ne 0) { throw 'Impossible de créer cet environnement.' }
+.\.venv-validation\Scripts\python.exe -m pip install -r requirements-validation.txt; if ($LASTEXITCODE -ne 0) { throw 'Installation Great Expectations échouée.' }
+.\.venv-validation\Scripts\python.exe -B -m src.validation_gx; if ($LASTEXITCODE -ne 0) { throw 'Contrôles Great Expectations non réussis.' }
+```
+
+Le résultat JSON apparaît dans le terminal ; aucun rapport permanent n’est créé par cette commande. Elle lit par défaut l’historique fourni. Si l’historique construit à l’étape 5 doit être contrôlé à la place et si `$travail` existe dans la session :
+
+```powershell
+.\.venv-validation\Scripts\python.exe -B -m src.validation_gx --csv (Join-Path $travail 'data\municipal\historique_synthetique.csv'); if ($LASTEXITCODE -ne 0) { throw 'Contrôles Great Expectations non réussis.' }
+```
+
 <a id="caracteristiques"></a>
 ## 7. Caractéristiques utilisées par le modèle et démonstration Feast
 
@@ -246,6 +303,21 @@ La température apporte une information météo. Les champs de calendrier permet
 La jointure historique recherche la ligne correspondant à la ville et à l’heure cible, avec une durée de validité de 48 heures. L’événement est conventionnellement placé 24 heures avant l’heure cible. Cette convention ne prouve pas la date réelle de publication de la prévision météo.
 
 Cette démonstration est séparée : elle n’alimente pas automatiquement l’entraînement ni l’API. La configuration d’un magasin en ligne ne signifie pas que les caractéristiques y sont matérialisées.
+
+### Exécuter la démonstration Feast
+
+Depuis la racine du projet, dans une copie où l’environnement et les sorties Feast n’existent pas encore :
+
+```powershell
+if (Test-Path -LiteralPath .\.venv-features) { throw '.venv-features existe déjà : vérifier ou choisir une copie neuve.' }
+py -3.12 -m venv .venv-features; if ($LASTEXITCODE -ne 0) { throw 'Impossible de créer cet environnement.' }
+.\.venv-features\Scripts\python.exe -m pip install -r requirements-feast.txt; if ($LASTEXITCODE -ne 0) { throw 'Installation Feast échouée.' }
+.\.venv-features\Scripts\python.exe -B -m src.feast_demo preparer; if ($LASTEXITCODE -ne 0) { throw 'Préparation Feast échouée.' }
+.\.venv-features\Scripts\python.exe -B -m src.feast_demo enregistrer; if ($LASTEXITCODE -ne 0) { throw 'Enregistrement Feast échoué.' }
+.\.venv-features\Scripts\python.exe -B -m src.feast_demo demontrer; if ($LASTEXITCODE -ne 0) { throw 'Démonstration Feast échouée.' }
+```
+
+La démonstration crée notamment un Parquet et un registre local dans `feature_store/`. Les commandes de création refusent normalement leurs sorties existantes. Elles utilisent l’historique fourni et ne remplacent ni le modèle ni le service. Pour un nouvel essai sans modification des sorties existantes, utiliser une nouvelle copie du projet.
 
 <a id="apprentissage"></a>
 ## 8. Entraînement et sélection des modèles
@@ -274,6 +346,25 @@ Deux candidats sont entraînés sur les données d’apprentissage :
 Le critère de sélection est la **MAE horaire globale sur 2024** : plus elle est faible, plus l’écart absolu moyen avec la cible synthétique est faible. `HistGradientBoosting` obtient une MAE de **76,15 MW**, contre **362,89 MW** pour Ridge. Il est donc sélectionné.
 
 Le modèle gagnant reste entraîné sur les données de 2023 et n’est pas réajusté avec les données de validation. Le test de 2025 est effectué sur ce seul gagnant. Les résultats complets figurent dans [artefacts/metriques.json](artefacts/metriques.json).
+
+### Réentraîner les candidats dans la copie isolée
+
+Dans le terminal ayant créé `$travail` et `$python` à l’étape 5, retourner dans cette copie. L’historique doit avoir été construit et validé :
+
+```powershell
+Set-Location -LiteralPath $travail -ErrorAction Stop
+& $python -B -m src.entrainement; if ($LASTEXITCODE -ne 0) { throw 'Entraînement échoué : examiner les données et la sortie.' }
+Get-ChildItem .\artefacts
+Get-Content -Raw -Encoding UTF8 .\artefacts\metriques.json
+```
+
+Le dossier de la copie contient un nouveau `modele.joblib`, les métriques et les prédictions de test. L’entraînement refuse normalement de remplacer ces trois artefacts s’ils existent déjà ; pour répéter l’essai, créer une nouvelle copie de travail. Les données utilisées sont celles choisies à l’étape 5.
+
+Le modèle fourni dans le projet et celui de l’API ne sont pas modifiés. Pour poursuivre les autres étapes depuis le projet d’origine, revenir à sa racine dans le même terminal :
+
+```powershell
+Set-Location -LiteralPath $projet -ErrorAction Stop
+```
 
 <a id="resultats-ml"></a>
 ## 9. Résultats de l’évaluation du modèle
@@ -316,6 +407,16 @@ Cette évaluation utilise, pour chaque heure, une température archivée corresp
 
 Tous ces indicateurs mesurent la reproduction de la **cible synthétique** sur les lignes retenues. Ils ne mesurent pas la précision sur une demande municipale horaire réelle.
 
+### Consulter les résultats fournis
+
+Depuis la racine du projet, cette commande affiche les métriques de l’artefact livré :
+
+```powershell
+Get-Content -Raw -Encoding UTF8 .\artefacts\metriques.json | ConvertFrom-Json
+```
+
+Les résultats d’un nouvel essai doivent être lus dans le dossier de cet essai. Les chiffres ci-dessus sont ceux des fichiers livrés ou du recalcul daté ; ils ne sont pas des résultats automatiquement attribués à une nouvelle exécution.
+
 <a id="pipeline"></a>
 ## 10. Pipeline reproductible et artefacts
 
@@ -334,6 +435,20 @@ Le pipeline [src/pipeline.py](src/pipeline.py) part des trois CSV de travail. Il
 Le pipeline ne télécharge pas lui-même les données et ne remplace pas les artefacts fournis. Le parcours brut présenté à la section 4 permet, quant à lui, de partir de réponses capturées et de reconstruire les CSV avant ce traitement. Un nouvel entraînement produit ses propres sorties ; l’API continue à utiliser son fichier configuré tant qu’une nouvelle version n’est pas choisie et déployée.
 
 Les fichiers livrés pour le modèle en cours sont [artefacts/modele.joblib](artefacts/modele.joblib), [artefacts/metriques.json](artefacts/metriques.json) et [artefacts/predictions_test.csv](artefacts/predictions_test.csv). Les versions des bibliothèques et de la plateforme peuvent modifier des résultats ou des octets lors d’une nouvelle exécution.
+
+### Exécuter le pipeline isolé
+
+Depuis la racine du projet, dans la même session :
+
+```powershell
+$sortiePipeline = Join-Path ([System.IO.Path]::GetTempPath()) ('municipal-pipeline-' + [guid]::NewGuid().ToString('N'))
+.\.venv\Scripts\python.exe -B -m src.pipeline --sortie $sortiePipeline; if ($LASTEXITCODE -ne 0) { throw 'Pipeline échoué : consulter le journal dans la sortie.' }
+Write-Output $sortiePipeline
+Get-Content -Raw -Encoding UTF8 (Join-Path $sortiePipeline 'provenance_pipeline.json')
+Get-Content -Raw -Encoding UTF8 (Join-Path $sortiePipeline 'enregistrement_mlflow.json')
+```
+
+Le pipeline lit les trois CSV de la racine `data` du projet et crée une sortie neuve. Il n’utilise donc pas automatiquement une extraction stockée dans un autre sous-dossier. Il crée son propre registre MLflow, sans promotion ni déploiement. Un échec peut laisser une sortie partielle : lire `journal.log` et choisir un nouveau chemin pour recommencer. Le dossier parent doit exister et respecter les contrôles de liens du programme.
 
 <a id="mlflow"></a>
 ## 11. MLflow : suivi des expériences et gestion des versions
@@ -355,18 +470,56 @@ L’interface visuelle MLflow permet d’examiner les essais, leurs métriques e
 
 ### 11.2. Alias et modèle servi : deux décisions différentes
 
-```mermaid
-flowchart TD
-    A["Entraînement et artefacts"] --> B["Enregistrement d’un run<br/>et d’une version MLflow"]
-    B --> C["Choix explicite de l’alias champion"]
-    C -. "ne change pas automatiquement" .-> D["Fichier chargé par l’API"]
-    E["Choix d’un artefact fiable<br/>et configuration du service"] --> D
-    D --> F["Redémarrage ou déploiement<br/>et vérification de l’identité"]
-```
 
 L’alias est une étiquette dans le registre. Une promotion ou un retour de l’alias change la version désignée dans MLflow, mais l’API ne consulte pas cet alias. Elle charge un fichier de modèle au démarrage.
 
 Pour changer réellement le modèle servi, il faut choisir un artefact fiable, l’associer à la configuration du service, redémarrer ou déployer le service, puis contrôler son identité. Pour Azure, l’image, la révision et le trafic doivent également être vérifiés. Un retour de l’alias MLflow ne réalise pas ces opérations.
+
+### Enregistrer et visualiser un essai MLflow
+
+Les lignes suivantes créent une copie de travail et un magasin MLflow local dans un dossier temporaire. Elles utilisent les artefacts fournis **sans réentraîner le modèle**. Depuis la racine du projet et dans la même session :
+
+```powershell
+$suivi = Join-Path ([System.IO.Path]::GetTempPath()) ('municipal-suivi-' + [guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $suivi) { throw 'La sortie existe déjà : choisir un autre nom.' }
+New-Item -ItemType Directory -Path $suivi -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath .\artefacts -Destination (Join-Path $suivi 'artefacts') -Recurse -ErrorAction Stop
+Copy-Item -LiteralPath .\data -Destination (Join-Path $suivi 'data') -Recurse -ErrorAction Stop
+Copy-Item -LiteralPath .\src -Destination (Join-Path $suivi 'src') -Recurse -ErrorAction Stop
+.\.venv\Scripts\python.exe -B -m src.suivi --racine $suivi enregistrer; if ($LASTEXITCODE -ne 0) { throw 'Enregistrement MLflow échoué.' }
+.\.venv\Scripts\python.exe -B -m src.suivi --racine $suivi info; if ($LASTEXITCODE -ne 0) { throw 'Lecture MLflow échouée.' }
+Write-Output $suivi
+```
+
+La commande crée un run et une version dans **ce magasin isolé**. Elle ne change pas l’alias `champion`. Un nouvel enregistrement crée une autre version. Le chemin affiché sert à retrouver le magasin ; ne pas le déplacer en supposant que les chemins d’artefacts seront automatiquement adaptés.
+
+Pour ouvrir l’interface visuelle du même magasin :
+
+```powershell
+$uriMLflow = 'sqlite:///' + (($suivi -replace '\\','/') + '/mlruns/mlflow.db')
+.\.venv\Scripts\python.exe -m mlflow ui --backend-store-uri $uriMLflow --host 127.0.0.1 --port 5000
+```
+
+Laisser le terminal ouvert et visiter [http://127.0.0.1:5000](http://127.0.0.1:5000) depuis la même machine. Dans **Experiments**, choisir `municipal_synthetique` pour consulter les essais et leurs métriques. Dans **Models**, choisir `demande_municipale_synthetique` pour examiner les versions. Les menus peuvent varier selon la version de MLflow. `Ctrl+C` arrête l’interface. Cette interface permet aussi de modifier le magasin ; elle reste locale.
+
+### Choisir ou réaffecter l’alias
+
+Après avoir arrêté l’interface et consulté les versions, une version existante et vérifiée peut être associée explicitement à `champion` dans le magasin isolé :
+
+```powershell
+$version = Read-Host 'Numéro de la version vérifiée à associer à champion'
+.\.venv\Scripts\python.exe -B -m src.suivi --racine $suivi promouvoir --version $version; if ($LASTEXITCODE -ne 0) { throw 'Promotion refusée.' }
+.\.venv\Scripts\python.exe -B -m src.suivi --racine $suivi info; if ($LASTEXITCODE -ne 0) { throw 'Lecture du registre échouée.' }
+```
+
+Pour réaffecter l’alias à une autre version déjà enregistrée et vérifiée, indiquer son numéro puis utiliser le retour d’alias :
+
+```powershell
+$version = Read-Host 'Numéro de la version vérifiée à retrouver'
+.\.venv\Scripts\python.exe -B -m src.suivi --racine $suivi rollback --version $version; if ($LASTEXITCODE -ne 0) { throw 'Retour de la version MLflow refusé.' }
+```
+
+Une seule version ne suffit pas à démontrer un retour entre deux modèles distincts. Ces opérations changent l’alias MLflow seulement ; elles ne remplacent pas le fichier chargé par l’API et ne déploient rien sur Azure. La sélection d’un modèle servi et sa vérification sont séparées, comme indiqué à la section Docker.
 
 <a id="api"></a>
 ## 12. API de prévision et alerte expérimentale
@@ -409,6 +562,26 @@ Au démarrage, le service charge le fichier courant ou une version nommée dans 
 
 L’empreinte du modèle fourni est `dc22a3a44297ed6583b1cd4128ec54f74bb3ce474c1e713b66833ba9879bbc38`. Une empreinte identifie les octets, mais n’authentifie pas leur provenance. Le format `joblib` peut exécuter du code lors de la désérialisation : seul un fichier de confiance doit être chargé.
 
+### Lancer l’API locale et utiliser son interface
+
+Depuis la racine du projet, après installation et vérification du modèle, démarrer l’API dans un terminal dédié :
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:VERSION_MODELE = 'courante'
+.\.venv\Scripts\python.exe -B -m uvicorn src.api:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Laisser ce terminal ouvert, puis ouvrir [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) dans le navigateur de la même machine. Dans **POST /prevoir**, sélectionner **Try it out**, saisir le contenu suivant puis cliquer sur **Execute** :
+
+```json
+{"ville": "quebec", "jours": 1}
+```
+
+Pour sept jours, remplacer `1` par `7`. L’appel contacte réellement Open-Meteo. Dans le navigateur, [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) indique l’état du modèle et [http://127.0.0.1:8000/modele](http://127.0.0.1:8000/modele) affiche son identité et son empreinte. Le contrôle de santé ne vérifie pas à lui seul l’accès à la météo.
+
+`Ctrl+C` dans le terminal arrête l’API locale. L’arrêter avant de démarrer une autre API sur le même port avec Docker Compose. L’[API publique sur Azure](https://api-demande-meteo.politeriver-7ecfed98.canadacentral.azurecontainerapps.io/docs) est un service distinct.
+
 <a id="conteneurs"></a>
 ## 13. Conteneurisation avec Docker
 
@@ -417,6 +590,62 @@ Le [Dockerfile](Dockerfile) construit une image contenant l’environnement Pyth
 Le fichier [docker-compose.yml](docker-compose.yml) décrit une pile locale composée de l’API, de Prometheus et de Grafana. Les ports publiés sont liés à l’interface locale. Les données de Prometheus et Grafana disposent de volumes persistants.
 
 Dans cette configuration locale, le dossier d’artefacts est monté en lecture seule dans le conteneur de l’API. Ce montage masque le dossier équivalent inclus dans l’image. Le modèle utilisé localement dépend donc aussi du contenu du dossier monté. Cette pile locale est distincte de l’API déployée sur Azure.
+
+### Démarrer la pile Docker Compose locale
+
+Cette étape nécessite Docker Desktop ou un moteur compatible avec Compose. Elle construit l’image, peut télécharger des images et crée des conteneurs, un réseau et des volumes persistants. Les ports locaux 8000, 9090 et 3000 doivent être disponibles.
+
+Depuis la racine du projet, exécuter les lignes suivantes dans la même session :
+
+```powershell
+docker compose version; if ($LASTEXITCODE -ne 0) { throw 'Docker Compose indisponible.' }
+$projetCompose = 'municipal-' + [guid]::NewGuid().ToString('N').Substring(0,12)
+$env:VERSION_MODELE = 'courante'
+$secret = Read-Host -Prompt 'Nouveau mot de passe Grafana' -AsSecureString
+if ($secret.Length -eq 0) { throw 'Le mot de passe ne peut pas être vide.' }
+$pointeur = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+try { $env:GRAFANA_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointeur) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointeur) }
+docker compose -p $projetCompose config --quiet; if ($LASTEXITCODE -ne 0) { throw 'Configuration Compose invalide.' }
+docker compose -p $projetCompose up -d --build; if ($LASTEXITCODE -ne 0) { throw 'Démarrage échoué : examiner les journaux.' }
+docker compose -p $projetCompose ps
+Write-Output $projetCompose
+```
+
+Le mot de passe n’est pas affiché pendant la saisie, mais il est transmis à Compose dans une variable d’environnement et peut être accessible à des processus autorisés. Ne pas l’inclure dans une capture ou dans un fichier du dépôt. Le nom affiché identifie cette pile locale ; le conserver pour consulter les journaux et l’arrêter.
+
+Une fois les services prêts, ouvrir l’[API locale](http://127.0.0.1:8000/docs), [Prometheus](http://127.0.0.1:9090) et [Grafana](http://127.0.0.1:3000) dans le navigateur de la même machine. La section 16 explique ce qu’il faut regarder. Le montage local de `artefacts/` masque le dossier équivalent de l’image : c’est le modèle local monté qui est chargé.
+
+### Retour à une version de modèle locale
+
+Un retour réel nécessite un **autre fichier modèle de confiance**, déjà sauvegardé dans un dossier de version. Une copie du modèle courant ne démontre pas, à elle seule, un retour vers un modèle différent. Par exemple, si une version fiable et compatible est disponible dans `artefacts/versions/v1/modele.joblib`, examiner sa provenance et son empreinte avant de l’utiliser :
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\artefacts\versions\v1\modele.joblib
+```
+
+Lorsque la pile Compose précédente est en cours d’exécution et que son mot de passe et `$projetCompose` sont encore définis dans la session, sélectionner cette version et recréer uniquement l’API :
+
+```powershell
+$env:VERSION_MODELE = 'v1'
+docker compose -p $projetCompose up -d --no-deps --force-recreate api; if ($LASTEXITCODE -ne 0) { throw 'Recréation du service API échouée.' }
+Invoke-RestMethod -Uri 'http://127.0.0.1:8000/health'
+Invoke-RestMethod -Uri 'http://127.0.0.1:8000/modele'
+```
+
+Cette recréation peut interrompre brièvement le service. Vérifier le nom de version et son empreinte, puis effectuer une prévision depuis l’interface de l’API. Si aucune autre version fiable n’a été préparée, ne pas présenter cette manipulation comme un retour réussi. Elle ne change ni l’alias MLflow ni le déploiement Azure.
+
+### Arrêter la pile locale
+
+Après les essais ci-dessus et la consultation de la supervision à la section 16, arrêter la pile depuis la même session, sans supprimer ses volumes :
+
+```powershell
+docker compose -p $projetCompose down; if ($LASTEXITCODE -ne 0) { throw 'Arrêt Compose échoué.' }
+Remove-Item Env:GRAFANA_PASSWORD -ErrorAction SilentlyContinue
+Remove-Item Env:VERSION_MODELE -ErrorAction SilentlyContinue
+Remove-Variable secret, pointeur -ErrorAction SilentlyContinue
+```
+
+Les volumes restent présents après l’arrêt. Si un volume Grafana existant est réutilisé, un changement de variable ne réinitialise pas automatiquement son mot de passe.
 
 <a id="ci-cd"></a>
 ## 14. Intégration continue et livraison avec GitHub Actions
@@ -435,6 +664,12 @@ La couverture est calculée dans le travail de vérification, sans seuil minimal
 Pour Azure, le workflow utilise une identité fédérée **OIDC**. Il vérifie notamment que le commit est toujours en tête de `main`, puis contrôle la révision, son image, son état, ses réplicas, le trafic et la sonde de santé. Un travail peut être vert alors que certaines étapes ont été ignorées si les conditions ne sont plus réunies ; l’image et la révision réellement actives restent les éléments à vérifier.
 
 Un second workflow, [tests-complementaires.yml](.github/workflows/tests-complementaires.yml), exécute séparément les tests de Feast, Great Expectations et Evidently. Le workflow [test-connexion-azure.yml](.github/workflows/test-connexion-azure.yml) est manuel et vérifie la connexion et certaines informations Azure en lecture seule.
+
+### Consulter ou déclencher les workflows
+
+Dans le [dépôt GitHub](https://github.com/SaifGhr/ProjetMLOps_SaifeddineGhrabi), ouvrir **Actions**, choisir **Vérification et déploiement contrôlé**, puis une exécution. Les blocs `verifier`, `publier_image`, `deployer_azure` et `deployer` montrent leurs états. Ouvrir un bloc pour voir les étapes et les journaux. Le job `deployer` peut être ignoré : il concerne le runner privé, pas Azure.
+
+Une consultation ne déclenche rien. En revanche, un push sur `main` ou un lancement manuel du workflow principal sur `main` peut construire et publier une image puis redéployer l’application, car les variables correspondantes sont activées. Ne sélectionner **Run workflow** ou ne pousser un commit que si cette modification et ses effets sont souhaités. Les tests complémentaires apparaissent dans leur workflow séparé.
 
 <a id="azure"></a>
 ## 15. Déploiement sur Azure Container Apps
@@ -462,19 +697,19 @@ L’image utilisée était `ghcr.io/saifghr/projetmlops_saifeddineghrabi-api:cd4
 
 Ces résultats décrivent un contrôle à une date donnée. Une nouvelle révision, un changement de configuration, une indisponibilité ou un changement d’heure peuvent modifier l’état observé par la suite. Le déploiement automatique reste activé pour la branche `main` lorsque les conditions du workflow sont satisfaites.
 
+### Vérifier l’application Azure
+
+Ouvrir l’[interface publique de l’API](https://api-demande-meteo.politeriver-7ecfed98.canadacentral.azurecontainerapps.io/docs), puis utiliser **POST /prevoir → Try it out → Execute** avec une ville et un horizon autorisés, comme à la section 12. Les adresses [health](https://api-demande-meteo.politeriver-7ecfed98.canadacentral.azurecontainerapps.io/health) et [modele](https://api-demande-meteo.politeriver-7ecfed98.canadacentral.azurecontainerapps.io/modele) permettent de consulter la santé et l’identité du modèle chargé.
+
+Dans le portail Azure, ouvrir **Container Apps**, choisir l’application `api-demande-meteo`, puis consulter les révisions, leur état et la répartition du trafic. Ces contrôles sont distincts de ceux de la pile Docker locale. La disponibilité future dépend notamment de l’application, des ressources Azure et du fournisseur météo.
+
+Après la mise à jour du README, le [workflow du commit `694a4c84da0e2735e9343e81231b0177346ec1e3`](https://github.com/SaifGhr/ProjetMLOps_SaifeddineGhrabi/actions/runs/49931353036) a réussi le 16 décembre 2026 ; ses étapes de déploiement et de vérification de la révision ont bien été exécutées. L’API a répondu aux contrôles de santé et d’identité, ainsi qu’aux requêtes d’un jour et de sept jours pour Québec. Le modèle chargé avait la même empreinte que le modèle fourni. Ces contrôles sont datés et ne garantissent pas l’état futur du service.
+
 <a id="observabilite"></a>
 ## 16. Supervision et observabilité
 
 ### 16.1. Architecture locale de supervision
 
-```mermaid
-flowchart TD
-    U["Requêtes utilisateur"] --> A["API locale"]
-    A --> L["Journaux JSON<br/>sur la sortie standard"]
-    A --> M["Métriques /metrics"]
-    M --> P["Prometheus<br/>collecte toutes les 15 s"]
-    P --> G["Grafana<br/>tableau de bord"]
-```
 
 La configuration [supervision/prometheus.yml](supervision/prometheus.yml) prévoit une collecte des métriques de l’API locale toutes les 15 secondes. Docker Compose définit une conservation de sept jours pour Prometheus. Le [tableau Grafana](supervision/grafana/dashboards/municipal.json) est fourni avec la configuration locale.
 
@@ -498,6 +733,28 @@ L’API produit des journaux structurés en JSON sur la sortie standard. Ils peu
 
 La production de journaux par l’application ne prouve pas à elle seule leur collecte centralisée, leur conservation ou leur visualisation sur Azure. Ces éléments doivent être configurés et vérifiés séparément si nécessaire.
 
+### Consulter Prometheus, Grafana et les journaux
+
+Lorsque la pile locale de la section 13 est démarrée :
+
+1. Ouvrir [Prometheus — targets](http://127.0.0.1:9090/targets). Après quelques collectes, vérifier que la cible `api_municipale` est indiquée **UP**.
+2. Ouvrir [Grafana](http://127.0.0.1:3000), se connecter avec `admin` et le mot de passe choisi, puis chercher le tableau **Prévisions municipales — supervision** dans **Dashboards**.
+3. Envoyer quelques prévisions depuis l’API locale. Les panneaux de taux nécessitent plusieurs collectes et ceux des distributions nécessitent de l’activité.
+
+Les interfaces `127.0.0.1` s’ouvrent sur la même machine que les services. Pour lire les derniers journaux de la pile, depuis la session où `$projetCompose` et le mot de passe restent définis :
+
+```powershell
+docker compose -p $projetCompose logs --tail=100 api prometheus grafana
+```
+
+Pour suivre les journaux de l’API en direct :
+
+```powershell
+docker compose -p $projetCompose logs --follow --tail=50 api
+```
+
+`Ctrl+C` arrête le suivi des journaux, pas la pile. Examiner les journaux avant tout partage : les composants tiers peuvent contenir des informations sensibles.
+
 <a id="derive"></a>
 ## 17. Détection de dérive des données
 
@@ -507,14 +764,6 @@ Une dérive correspond à un changement dans la distribution des données ou dan
 
 La dérive est distincte de la qualité d’un fichier : Great Expectations vérifie si un lot respecte des règles, tandis que la comparaison de dérive étudie les différences entre deux jeux. Une dérive n’établit pas à elle seule que la précision du modèle a diminué.
 
-```mermaid
-flowchart TD
-    R["Jeu de référence"] --> C["Comparaison des distributions"]
-    N["Jeu courant ou simulé"] --> C
-    C --> I["Indicateurs statistiques<br/>et rapport"]
-    I --> H["Analyse humaine : qualité,<br/>saison et cause possible"]
-    H --> D["Décision explicite : conserver,<br/>réévaluer ou réentraîner"]
-```
 
 ### 17.2. Comparaison native
 
@@ -538,6 +787,35 @@ Après un signal, l’analyse consiste à vérifier les données, les unités, l
 
 Aucune boucle automatique reliant détection de dérive, réentraînement, promotion et déploiement n’est démontrée. Aucun système de notification automatique opérationnelle n’est établi pour cette chaîne.
 
+### Exécuter les comparaisons natives
+
+Depuis la racine du projet, comparer d’abord le jeu fourni à lui-même, puis simuler un décalage de +20 °C en mémoire :
+
+```powershell
+.\.venv\Scripts\python.exe -B -m src.derive --courant .\data\municipal\historique_synthetique.csv; if ($LASTEXITCODE -ne 0) { throw 'Comparaison incomplète ou en erreur.' }
+.\.venv\Scripts\python.exe -B -m src.derive --courant .\data\municipal\historique_synthetique.csv --simuler-decalage-temperature 20; if ($LASTEXITCODE -ne 0) { throw 'Simulation incomplète ou en erreur.' }
+```
+
+La sortie est affichée en JSON. Le code de retour 0 indique que la comparaison a été effectuée, même si elle signale une dérive. Le second cas est une simulation ; les données sources restent inchangées. Un jeu courant différent peut être indiqué à la place du fichier fourni pour étudier une période comparable.
+
+### Générer et ouvrir les rapports Evidently
+
+Depuis la racine du projet, utiliser un environnement dédié neuf :
+
+```powershell
+if (Test-Path -LiteralPath .\.venv-evidently) { throw '.venv-evidently existe déjà : vérifier ou choisir une copie neuve.' }
+py -3.12 -m venv .venv-evidently; if ($LASTEXITCODE -ne 0) { throw 'Impossible de créer cet environnement.' }
+.\.venv-evidently\Scripts\python.exe -m pip install -r requirements-evidently.txt; if ($LASTEXITCODE -ne 0) { throw 'Installation Evidently échouée.' }
+$rapports = Join-Path ([System.IO.Path]::GetTempPath()) ('evidently-' + [guid]::NewGuid().ToString('N'))
+.\.venv-evidently\Scripts\python.exe -B -m src.derive_evidently --dossier $rapports; if ($LASTEXITCODE -ne 0) { throw 'Rapports incomplets : examiner la sortie et choisir un nouveau dossier.' }
+Write-Output $rapports
+Start-Process (Join-Path $rapports 'controle_negatif.html')
+Start-Process (Join-Path $rapports 'controle_positif_simule.html')
+Start-Process (Join-Path $rapports 'comparaison_saisonniere.html')
+```
+
+Les trois pages s’ouvrent dans le navigateur. Le dossier contient aussi les résultats JSON et `contexte.json`. Le premier cas compare une copie identique ; le deuxième est une simulation ; le troisième compare deux périodes sans modification artificielle. Ces rapports ne constituent pas une mesure directe de précision du modèle.
+
 <a id="tests"></a>
 ## 18. Tests et résultats de vérification
 
@@ -558,6 +836,28 @@ Les tests d’API utilisent notamment une météo simulée. Ils vérifient le co
 | Essai de l’API publique | Santé et identité du modèle vérifiées ; prévisions d’un jour et de sept jours pour Québec |
 
 Un test ignoré n’apporte pas de vérification sur la fonctionnalité concernée. Chaque résultat est lié à la copie et à l’environnement de son exécution ; il ne garantit pas le résultat d’une exécution future.
+
+### Exécuter les tests et le contrôle de qualité
+
+Depuis la racine du projet, avec l’environnement principal préparé :
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest --cov=src --cov-report=term-missing --cov-report=xml -rs; if ($LASTEXITCODE -ne 0) { throw 'Tests échoués ou non collectés.' }
+.\.venv\Scripts\python.exe -B -m ruff check --isolated --no-cache --target-version py312 --select E9,F63,F7,F82 src tests; if ($LASTEXITCODE -ne 0) { throw 'Contrôle Ruff échoué.' }
+```
+
+Pytest affiche le nombre de tests réussis, échoués et ignorés ; il crée notamment `coverage.xml` et peut créer d’autres fichiers de travail. Les tests ignorés ne sont pas des tests réussis. Ruff vérifie ici une sélection ciblée d’erreurs. Les résultats peuvent varier selon les dépendances et les possibilités de l’environnement.
+
+Les tests des intégrations séparées utilisent les environnements préparés aux sections précédentes :
+
+```powershell
+.\.venv-validation\Scripts\python.exe -B -m pytest -q -rs tests/test_validation_gx.py; if ($LASTEXITCODE -ne 0) { throw 'Tests Great Expectations échoués.' }
+.\.venv-features\Scripts\python.exe -B -m pytest -q -rs tests/test_feast_demo.py; if ($LASTEXITCODE -ne 0) { throw 'Tests Feast échoués.' }
+.\.venv-evidently\Scripts\python.exe -m pip install 'pytest>=8,<10'; if ($LASTEXITCODE -ne 0) { throw 'Installation de pytest échouée.' }
+.\.venv-evidently\Scripts\python.exe -B -m pytest -q -rs tests/test_derive_evidently.py; if ($LASTEXITCODE -ne 0) { throw 'Tests Evidently échoués.' }
+```
+
+Ces commandes nécessitent la préparation préalable des environnements correspondants. Les tests API utilisent notamment une météo simulée ; un essai de l’API avec le fournisseur réel est une vérification séparée.
 
 <a id="limites"></a>
 ## 19. Limites et pistes d’amélioration
